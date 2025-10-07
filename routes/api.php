@@ -7,5 +7,6 @@ Route::get('/products', function () {
     return response()->json([
         'products' => Product::all(),
         'message' => 'hello world'
+        //asdasdasdas
     ]);
 });
