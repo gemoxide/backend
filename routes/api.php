@@ -8,7 +8,7 @@ Route::prefix('v1')->group(function () {
     Route::prefix('auth')->group(function () {
         Route::post('/login', [AuthController::class, 'login']);
 
-        //Tanan API nga need mo login ang user dapat ibutang dani
+        //Tanan API nga need mo login ang user dapat butangan ug middleware
         Route::middleware('auth:api')->group(function () {
             Route::post('/logout', [AuthController::class, 'logout']);
             Route::get('/user', [AuthController::class, 'user']);

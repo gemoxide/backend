@@ -27,6 +27,7 @@ class AuthController extends Controller {
                 $user = Auth::user();
 
                 $token = $user->createToken('API Token')->accessToken;
+                // $token = $user->createToken('API Token')->plainTextToken;
 
                 return response()->json([
                     'access_token' => $token,
@@ -63,6 +64,11 @@ class AuthController extends Controller {
     public function logout(Request $request)
     {
         $request->user()->token()->revoke();
+        // $request = $request->user()->token();
+        // $request->revoke();
+        // $user = $request->user();
+
+        // $user->token()->revoke();
 
         return response()->json(['message' => 'Successfully logged out']);
     }
