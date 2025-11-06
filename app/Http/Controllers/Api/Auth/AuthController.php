@@ -3,13 +3,19 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\RegisterUserRequest;
+use App\Http\Resources\User\UserResource;
+use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use App\Models\User;
+use App\Services\UserService;
 
-class AuthController extends Controller {
+class AuthController extends Controller
+{
+    public function __construct(protected UserService $service) {}
 
     public function login(Request $request)
     {
@@ -33,11 +39,7 @@ class AuthController extends Controller {
                     'access_token' => $token,
                     'token_type' => 'Bearer',
                     'expires_in' => 3600,
-                    'user' => [
-                        'id' => $user->id,
-                        'email' => $user->email,
-                        'name' => $user->name,
-                    ]
+                    'user' => new UserResource($user),
                 ]);
             }
 
@@ -75,7 +77,34 @@ class AuthController extends Controller {
 
     public function user(Request $request)
     {
-        return response()->json($request->user());
+        try {
+            return new UserResource($request->user());
+        } catch (\Exception $e) {
+            return $this->respondWithError($e->getMessage());
+        }
+    }
+
+    public function users()
+    {
+        try {
+            // return new UserResource($request->user());
+            $users = $this->service->getAllUsers();
+            return response()->json($users);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function register(RegisterUserRequest $request)
+    {
+        try {
+            $user = User::create($request->validated());
+            $user->assignRole(Role::ROLE_USER);
+
+            return response()->json(['message' => 'User registered successfully'], 201);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
 }

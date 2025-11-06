@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Listeners\UserEventListener;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
+use App\Events\UserLogin;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,5 +27,6 @@ class AppServiceProvider extends ServiceProvider
         Passport::refreshTokensExpireIn(now()->addDays(30));
         Passport::personalAccessTokensExpireIn(now()->addMonths(6));
         //force expiration = frontend
+        Event::subscribe(UserEventListener::class);
     }
 }
