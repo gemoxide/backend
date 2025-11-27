@@ -27,7 +27,10 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'attributes' => [
                 'name' => $this->name,
-                'email' => $this->email
+                'email' => $this->email,
+                // 'signature' => $this->signature ? asset('storage/' . $this->signature) : null,
+                'signature' => $this->getFirstTemporaryUrl(now()->addMinutes(5), 'signature', 's3'),
+                'avatar' => $this->getFirstTemporaryUrl(now()->addMinutes(5), 'avatar', 's3'),
             ],
             'relationships' => [
                 'addresses' => UserAddressResource::collection($this->addresses),

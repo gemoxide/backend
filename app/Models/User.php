@@ -11,11 +11,16 @@ use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements OAuthenticatable
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+
+class User extends Authenticatable implements OAuthenticatable, HasMedia
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens, HasRoles;
+    use HasFactory, Notifiable, HasApiTokens, HasRoles, InteractsWithMedia;
 
+    const USER_TYPE_ADMIN = 'admin';
+    const USER_TYPE_USER = 'user';
     /**
      * The attributes that are mass assignable.
      *
@@ -26,6 +31,7 @@ class User extends Authenticatable implements OAuthenticatable
         'email',
         'password',
         'mobile',
+        'signature',
     ];
 
     /**
@@ -57,5 +63,15 @@ class User extends Authenticatable implements OAuthenticatable
     {
         // return $this->hasMany(UserAddress::class, 'user_id', 'id');
         return $this->hasMany(UserAddress::class);
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('signature')
+            ->singleFile()
+            ->useDisk('s3');
+        $this->addMediaCollection('avatar')
+            ->singleFile()
+            ->useDisk('s3');
     }
 }

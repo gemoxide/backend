@@ -10,14 +10,18 @@ class Role extends SpatieRole
     use HasFactory;
 
     const ROLE_ADMIN = 'Administrator';
-    const ROLE_USER = 'User';
-    const ROLE_CUSTOMER = 'Customer';
-    const ROLE_SUPER_ADMIN = 'Super Admin';
-    const ROLE_STAFF = 'Staff';
+    const ROLE_CASHIER = 'Cashier';
+    const ROLE_HR = 'HR';
 
-    const ADMIN_ROLES = [self::ROLE_ADMIN];
-    const USER_ROLES = [self::ROLE_USER];
+
+    const USER_ROLES = [self::ROLE_ADMIN, self::ROLE_CASHIER, self::ROLE_HR];
 
 
     protected $with = ['permissions'];
+
+    protected $fillable = [
+        'name',
+        'type',
+        'guard_name',
+    ];
 }

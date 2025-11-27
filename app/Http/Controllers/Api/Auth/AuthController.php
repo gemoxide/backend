@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use App\Models\User;
 use App\Services\UserService;
+use App\Events\UserLogin;
+use App\Events\UserRegistered;
 
 class AuthController extends Controller
 {
@@ -100,6 +102,8 @@ class AuthController extends Controller
         try {
             $user = User::create($request->validated());
             $user->assignRole(Role::ROLE_USER);
+
+            event(new UserRegistered($user));
 
             return response()->json(['message' => 'User registered successfully'], 201);
         } catch (\Exception $e) {

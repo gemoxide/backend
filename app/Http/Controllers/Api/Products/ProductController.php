@@ -6,14 +6,23 @@ use App\Http\Controllers\ApiController;
 use App\Http\Resources\Products\ProductCollection;
 use App\Http\Resources\Products\ProductResource;
 use App\Services\ProductService;
+use App\Services\UserService;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use App\Http\Requests\Product\StoreProductRequest;
 use App\Http\Requests\Product\UpdateProductRequest;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Storage;
+use App\Exports\ProductExport;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Http\Requests\User\UploadUserSignatureRequest;
 
 class ProductController extends ApiController
 {
-    public function __construct(protected ProductService $service) {}
+    public function __construct(
+        protected ProductService $service,
+        protected UserService $userService
+        ) {}
 
     private $fields = [
         'name',
@@ -24,9 +33,9 @@ class ProductController extends ApiController
     {
         try {
             // $products = Product::all();
+            // return response()->json($products);
             $products = $this->service->getAllProducts();
-            return response()->json($products);
-            // return new ProductCollection($products);
+            return new ProductCollection($products);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -67,6 +76,65 @@ class ProductController extends ApiController
         try {
             $product->delete();
             return $this->respondSuccess(["message" => "Product deleted successfully"]);
+        } catch (\Exception $e) {
+            return $this->respondWithError($e->getMessage());
+        }
+    }
+
+    public function exportPdf()
+    {
+        try {
+
+            $products = $this->service->getAllProducts();
+
+            $pdf = Pdf::loadView('pdf.products', ['products' => $products]);
+
+            // Generate unique filename with timestamp
+            $filename = 'products_' . now()->format('Y-m-d_His') . '.pdf';
+
+            // Save PDF to public storage
+            Storage::disk('public')->put('exports/' . $filename, $pdf->output());
+
+            // Generate download URL
+            $downloadUrl = asset('storage/exports/' . $filename);
+
+            return $this->respondSuccess([
+                'message' => 'PDF exported successfully',
+                'download_url' => $downloadUrl,
+                'filename' => $filename
+            ]);
+        } catch (\Exception $e) {
+            return $this->respondWithError($e->getMessage());
+        }
+    }
+
+    public function exportExcel()
+    {
+        try {
+            $products = $this->service->getAllProducts();
+            $filename = 'products_' . now()->format('Y-m-d_His') . '.xlsx';
+            Excel::store(new ProductExport($products), 'exports/' . $filename, 'public');
+            return $this->respondSuccess([
+                'message' => 'PDF exported successfully',
+                'download_url' => asset('storage/exports/' . $filename),
+                'filename' => $filename
+            ]);
+        } catch (\Exception $e) {
+            return $this->respondWithError($e->getMessage());
+        }
+    }
+
+    public function generateProductListWord(Product $product): JsonResponse
+    {
+        try {
+            $this->service->generateProductListWord($product);
+            $downloadUrl = $product->getFirstTemporaryUrl(now()->addMinutes(5), 'product_info', 's3');
+
+            return $this->respondSuccess([
+                "message" => "Product list word generated successfully",
+                "download_url" => $downloadUrl,
+                "filename" => $product->getFirstMediaUrl('product_info', 's3'),
+            ]);
         } catch (\Exception $e) {
             return $this->respondWithError($e->getMessage());
         }

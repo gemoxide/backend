@@ -3,9 +3,10 @@
 namespace App\Listeners;
 
 use App\Events\UserLogin;
+use App\Events\UserRegistered;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
-
+use App\Jobs\NotifyAdminNewUserRegistered;
 class UserEventListener
 {
     const ENTITY = 'user';
@@ -22,11 +23,21 @@ class UserEventListener
         // $event->user->logActivity(self::ENTITY, 'login');
     }
 
+    public function onUserRegistered($event)
+    {
+        NotifyAdminNewUserRegistered::dispatch($event->user);
+    }
+
     public function subscribe($events)
     {
         $events->listen(
             UserLogin::class,
             self::class . '@onUserLogin'
+        );
+
+        $events->listen(
+            UserRegistered::class,
+            self::class . '@onUserRegistered'
         );
     }
 }
