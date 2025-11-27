@@ -87,4 +87,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/send', [OtpController::class, 'send']);
         Route::post('/verify', [OtpController::class, 'verify']);
     });
+
+    Route::prefix('otp2')->group(function () {
+        Route::post('/send', [OtpController::class, 'send']);
+        Route::post('/verify', [OtpController::class, 'verify']);
+    });
 });
